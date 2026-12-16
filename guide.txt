@@ -1,0 +1,69 @@
+행간, AI  |  문학과 디지털인문학 연구 데이터  |  2026-12-15 검증
+https://readbetween.kr/#trends/data
+
+먼저 읽기
+2026-12-14까지 수집한 학술지 5종의 선별 표본이다. 학계 전체를 대표하지 않는다.
+해외 4종은 2023년부터, 국내 『디지털인문학』은 창간한 2024년부터 포함한다.
+발행연도는 Crossref published 또는 AccessON의 발행일을 따른다. 온라인 공개와 권호 배정 연도가 다를 수 있다.
+심사 근거가 있는 글만 분석하려면 papers.csv의 review_group에서 reviewed를 선택한다.
+papers.csv의 Label은 원제이며 ai_title_ko는 외국어 제목의 AI 번역이다. 한국어 원제에는 번역 칸을 비웠다. 주제 분석은 Label을 사용한다.
+한글 제목과 분야는 탐색용 편집 정보다. 공식 번역 여부나 원저자 스스로 부여한 주제로 해석하지 않는다.
+
+파일을 여는 법
+CSV는 UTF-8 BOM, 쉼표 구분 형식이다. DOI, ORCID, 권호, 페이지, 날짜는 텍스트 열로 가져온다.
+Gephi에서는 papers.csv를 노드 표로, internal.csv를 방향성 간선 표로 가져온다.
+논문에서 참고한 문헌 쪽으로 화살표가 향한다. 양쪽 모두 심사 근거를 요구할 때는 both_review_supported=1인 127건을 쓴다.
+한 논문이 다른 논문을 인용한 사실은 동의, 지적 영향, 사제 관계나 학맥을 증명하지 않는다.
+전체 references.csv에는 표본 밖 문헌도 있으므로 논문명과 저자가 없는 외부 노드가 생길 수 있다.
+
+01  papers.csv  |  서지 1,008건
+Id는 소문자로 정규화한 DOI이다. Label은 원제이고 alternate_title은 AccessON에서 확보한 병기 제목이다.
+authors는 원자료의 저자순이며 | 로 구분한다. journal, year, published, volume, issue, pages는 학술지, 연도, 발행일, 권, 호, 쪽이다.
+날짜는 확인한 정밀도까지만 표기한다. received와 accepted는 국내 투고일과 게재확정일이다. date_flag가 hold이면 심사기간과 출판 시차 분석에서 제외한다.
+section은 확인 가능한 게재 유형이다. review_note와 evidence_url로 심사 판단 근거를 추적한다. source_url은 원문이나 서지, pdf_url은 출판사 PDF 링크다.
+reviewed 800건은 학술지 심사 규정과 해당 권호의 논문 유형, 개별 심사 표기, 투고와 게재 이력 등을 근거로 분류했다. 개별 심사 보고서는 확인하지 않았다.
+unknown 150건은 심사 미확인, other 58건은 서평·편집글·인터뷰 등이다. 동료심사 미실시가 확정된 경우와 구별한다.
+국내는 연구 15편, 데이터 4편, 코드 2편을 심사 근거 확인군에 넣었다. 특별기고와 Review 각 2편은 심사 미확인으로 남겼다. 인터뷰 1편은 참고 자료다.
+title_topics는 한영 제목 규칙으로 분류한 복수 주제다. author_keywords는 AccessON 키워드다.
+crossref_count와 kci_count는 별도 집계다. checked가 붙은 열은 조회 기준일이다. 결측은 빈칸이고 0은 해당 서비스가 표시한 값이다.
+2026-12-15에 Crossref를 다시 확인했으며 KCI는 12월 14일 AccessON 연동값이다. 색인과 수작업 확인 수치를 더하지 않는다.
+rank_first, rank_last는 같은 학술지·발행연도 심사 근거 확인군에서 Crossref 피인용 내림차순으로 동점자가 차지한 처음과 마지막 위치다.
+cohort_n은 비교 가능한 표본 크기이다. 0회는 분모에 포함하되 순위를 매기지 않으며, 10편 미만 집단도 순위가 없다.
+top10은 동점자의 마지막 위치까지 상위 10%이면 1이다. 국내 KCI에는 이 순위를 적용하지 않는다.
+reference_rows는 Crossref의 제공 참고문헌 행 수 또는 국내 HTML의 문헌 목록 항목 수다. linked_dois는 각주까지 포함해 확인한 고유 DOI 연결 수다. 두 열은 모집 범위가 다르다.
+
+02  authors.csv  |  논문별 저자 표기 2,648건
+paper_doi와 position을 묶어 식별한다. 이름을 기준으로 사람을 합치지 않았다. orcid는 원자료가 연결하고 형식 및 검증 숫자를 통과한 경우만 기록했다.
+ORCID 1,742건은 저자 표기 기준이다. 고유 연구자 수가 아니며 저자의 신원이나 소속을 별도로 인증하지 않았다.
+
+03  references.csv  |  중복 제거한 DOI 연결 12,559건
+Source는 인용한 글, Target은 인용된 문헌이다. target_in_sample은 양쪽이 표본 안에 있으면 1이다.
+evidence는 crossref:publisher(기탁자가 부여), crossref:crossref(Crossref가 매칭), accesson:doi-link(각주·문헌 링크), accesson:verified-url(제목과 원문 주소를 대조)로 나뉜다.
+참고문헌 DOI가 원문 자신을 가리키는 두 건은 제외했다. 동일 저자가 다른 자기 논문을 인용한 경우는 제외하지 않았다.
+전체 1,008건 중 854건에서만 DOI 연결을 얻었다. IJHAC의 57건은 이번 Crossref 응답에 참고문헌 목록이 없어 출발점으로 집계되지 않았다.
+나머지도 DOI가 없거나 매칭되지 않은 문헌이 빠질 수 있고 자동 매칭 오류도 가능하다. 모든 인용 문장을 읽은 결과로 볼 수 없다.
+
+04  internal.csv  |  수록 글 사이의 인용 189건
+Source, Target 모두 papers.csv의 Id와 연결된다. 서지 기준이며 링크를 따라 원문을 점검할 수 있다.
+
+05  common.csv와 common-links.csv  |  반복 인용 문헌 65건과 근거 472건
+심사 근거가 있는 800편에서 DOI 연결이 잡힌 735편을 출발점으로 삼았다. 서로 다른 글 5편 이상이 인용한 문헌을 추렸다.
+citing_papers_in_sample은 이 표본의 문헌별 인용 논문 수다. 인용한 글의 DOI는 common-links.csv의 Source를 확인한다.
+문헌 자체는 도서, 학술지 글, 학술대회 자료 등을 포함한다. 참고문헌에 오른 사실만으로 동료심사를 통과한 논문으로 분류하지 않았다.
+creators_short는 저자 또는 편집자를 2인까지 표시한다. reading_label_ko는 원제의 한국어 축약·번역이며 field_ko는 대표 분야 한 가지다.
+
+06  contexts.csv  |  선별해 인용 용례를 확인한 14건
+body_checked 13건은 본문과 주석 또는 참고문헌을 대조했다. references_only 1건은 참고문헌만 확인했다.
+cited_doi는 인용된 글이다. source와 locator로 후속 글의 확인 위치를 찾아간다. 한국어 설명은 편집 요약이며 전체 인용 목록은 아니다.
+notes.csv는 원문 DOI 재등장, 날짜 모순, 표기 차이, 피인용 갱신 등 확인 사항 5건을 담는다.
+catalog.json과 dh-index.json은 웹사이트에서 사용하는 구조화된 목록이다. SHA256SUMS는 파일 검증용이다.
+
+원출처
+Crossref REST API  https://api.crossref.org/works
+Crossref 색인 안내  https://www.crossref.org/documentation/cited-by/
+Digital Scholarship in the Humanities  https://academic.oup.com/dsh
+Journal of Cultural Analytics  https://culturalanalytics.org/
+International Journal of Humanities and Arts Computing  https://www.euppublishing.com/loi/ijhac
+Journal of Open Humanities Data  https://openhumanitiesdata.metajnl.com/
+『디지털인문학』  https://www.accesson.kr/kjdh
+개별 원문과 식별자 기준으로 출처를 남긴다. 논문 전문, 초록, 원문 이미지 및 개인 연락처는 묶음에 포함하지 않았다.
